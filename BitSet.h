@@ -94,9 +94,9 @@ class Index : protected IndexPOD
   // Assignment operators.
 
   // Assign from another Index.
-  Index& operator=(Index i1) { m_index = i1.m_index; return *this; }
+  constexpr Index& operator=(Index i1) { m_index = i1.m_index; return *this; }
   // Assign from a constant.
-  Index& operator=(IndexPOD i1) { m_index = i1.m_index; return *this; }
+  constexpr Index& operator=(IndexPOD i1) { m_index = i1.m_index; return *this; }
 
   // Comparision operators.
 
