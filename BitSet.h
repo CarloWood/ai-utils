@@ -100,9 +100,9 @@ class Index : protected IndexPOD
 
   // Comparision operators.
 
-  friend std::strong_ordering operator<=>(Index const& i1, Index const& i2) { return i1.m_index <=> i2.m_index; }
-  friend std::strong_ordering operator<=>(Index const& i1, IndexPOD const& i2) { return i1.m_index <=> i2.m_index; }
-  friend std::strong_ordering operator<=>(IndexPOD const& i1, Index const& i2) { return i1.m_index <=> i2.m_index; }
+  friend constexpr std::strong_ordering operator<=>(Index const& i1, Index const& i2) { return i1.m_index <=> i2.m_index; }
+  friend constexpr std::strong_ordering operator<=>(Index const& i1, IndexPOD const& i2) { return i1.m_index <=> i2.m_index; }
+  friend constexpr std::strong_ordering operator<=>(IndexPOD const& i1, Index const& i2) { return i1.m_index <=> i2.m_index; }
 
   friend constexpr bool operator==(Index const& i1, Index const& i2) { return i1.m_index == i2.m_index; }
   friend constexpr bool operator==(Index const& i1, IndexPOD i2) { return i1.m_index == i2.m_index; }
@@ -134,10 +134,10 @@ class Index : protected IndexPOD
   friend constexpr Index operator-(int offset, Index index) { Index result(index); return result -= offset; }
   friend constexpr int operator-(Index index1, Index index2) { return index1.m_index - index2.m_index; }
 
-  Index& operator++() { ++m_index; return *this; }
-  Index operator++(int) { Index result(*this); operator++(); return result; }
-  Index& operator--() { --m_index; return *this; }
-  Index operator--(int) { Index result(*this); operator--(); return result; }
+  constexpr Index& operator++() { ++m_index; return *this; }
+  constexpr Index operator++(int) { Index result(*this); operator++(); return result; }
+  constexpr Index& operator--() { --m_index; return *this; }
+  constexpr Index operator--(int) { Index result(*this); operator--(); return result; }
 
   constexpr Index& operator*=(int factor) { m_index *= factor; return *this; }
   friend constexpr Index operator*(Index index, int factor) { Index result(index); return result *= factor; }
@@ -170,7 +170,7 @@ class Index : protected IndexPOD
   //
   // Don't call this function when Index equals index_end.
   template<typename T>
-  void next_bit_in(T mask)
+  constexpr void next_bit_in(T mask)
   {
     constexpr int8_t N = index_end<T>.m_index;          // The number of bits in T, as well as 'end'.
     //                                                   ____________
@@ -190,7 +190,7 @@ class Index : protected IndexPOD
 
   // Specialization for BitSet.
   template<typename T>
-  [[gnu::always_inline]] inline void next_bit_in(BitSet<T> const& m1);
+  [[gnu::always_inline]] constexpr void next_bit_in(BitSet<T> const& m1);
 
   // Decrease Index to the previous bit that is set in mask.
   //
@@ -207,7 +207,7 @@ class Index : protected IndexPOD
   //
   // Don't call this function when Index equals index_begin.
   template<typename T>
-  void prev_bit_in(T mask)
+  constexpr void prev_bit_in(T mask)
   {
     constexpr int8_t N = index_end<T>.m_index;          // The number of bits in T.
     //                                                _______________
@@ -224,10 +224,10 @@ class Index : protected IndexPOD
 
   // Specialization for BitSet.
   template<typename T>
-  [[gnu::always_inline]] inline void prev_bit_in(BitSet<T> const& m1);
+  [[gnu::always_inline]] constexpr void prev_bit_in(BitSet<T> const& m1);
 
   // Return true iff Index is not index_pre_begin and also not index_begin.
-  bool may_call_prev_bit_in() const { return m_index > 0; }
+  constexpr bool may_call_prev_bit_in() const { return m_index > 0; }
 
   // Writing to an ostream.
 
@@ -302,29 +302,29 @@ class const_iterator
 
  public:
   // Default constructor returns 'end'.
-  const_iterator() : m_mask(0) { }
+  constexpr const_iterator() : m_mask(0) { }
   // Construct a const_iterator from bitmask.
-  const_iterator(T bitmask) : m_mask(bitmask) { }
+  constexpr const_iterator(T bitmask) : m_mask(bitmask) { }
   // Copy-constructor.
-  const_iterator(const_iterator const& iter) : m_mask(iter.m_mask) { }
+  constexpr const_iterator(const_iterator const& iter) : m_mask(iter.m_mask) { }
   // Assignment.
-  const_iterator& operator=(const_iterator const& iter) { m_mask = iter.m_mask; return *this; }
+  constexpr const_iterator& operator=(const_iterator const& iter) { m_mask = iter.m_mask; return *this; }
 
   // Comparision operators.
 
-  bool operator==(const_iterator const& iter) const { return m_mask == iter.m_mask; }
-  bool operator!=(const_iterator const& iter) const { return m_mask != iter.m_mask; }
+  constexpr bool operator==(const_iterator const& iter) const { return m_mask == iter.m_mask; }
+  constexpr bool operator!=(const_iterator const& iter) const { return m_mask != iter.m_mask; }
 
   // Forward iterator.
 
-  const_iterator& operator++()
+  constexpr const_iterator& operator++()
   {
     // Remove the least significant bit.
     m_mask &= m_mask - 1;
     return *this;
   }
 
-  inline BitSet<T> operator*() const;
+  [[gnu::always_inline]] constexpr BitSet<T> operator*() const;
 };
 
 } // namespace bitset
@@ -369,10 +369,10 @@ class BitSet : protected BitSetPOD<T>
   // Assignment operators.
 
   // Assignment from other BitSet.
-  BitSet& operator=(BitSet const& m1) { m_bitmask = m1.m_bitmask; return *this; }
+  constexpr BitSet& operator=(BitSet const& m1) { m_bitmask = m1.m_bitmask; return *this; }
 
   // Assignment from a constant.
-  BitSet& operator=(BitSetPOD<T> m1) { m_bitmask = m1.m_bitmask; return *this; }
+  constexpr BitSet& operator=(BitSetPOD<T> m1) { m_bitmask = m1.m_bitmask; return *this; }
 
   // Comparison operators.
 
@@ -386,48 +386,48 @@ class BitSet : protected BitSetPOD<T>
   // Initialization.
 
   // Set all bits to zero.
-  void reset() { m_bitmask = 0; }
+  constexpr void reset() { m_bitmask = 0; }
 
   // Set all bits to one.
-  void set() { m_bitmask = static_cast<T>(-1); }
+  constexpr void set() { m_bitmask = static_cast<T>(-1); }
 
   // Bit manipulation.
 
   // Reset the bit at index i1.
-  void reset(Index const& i1) { m_bitmask &= ~index2mask(i1); }
+  constexpr void reset(Index const& i1) { m_bitmask &= ~index2mask(i1); }
 
   // Reset the bits from bitmask.
-  void reset(mask_type bitmask) { m_bitmask &= ~bitmask; }
+  constexpr void reset(mask_type bitmask) { m_bitmask &= ~bitmask; }
 
   // Reset the bits from m1.
-  void reset(BitSetPOD<T> m1) { m_bitmask &= ~m1.m_bitmask; }
+  constexpr void reset(BitSetPOD<T> m1) { m_bitmask &= ~m1.m_bitmask; }
 
   // Reset the bits from m1.
-  void reset(BitSet const& m1) { m_bitmask &= ~m1.m_bitmask; }
+  constexpr void reset(BitSet const& m1) { m_bitmask &= ~m1.m_bitmask; }
 
   // Set the bit at i1.
-  void set(Index const& i1) { m_bitmask |= index2mask(i1); }
+  constexpr void set(Index const& i1) { m_bitmask |= index2mask(i1); }
 
   // Set the bits from bitmask.
-  void set(mask_type bitmask) { m_bitmask |= bitmask; }
+  constexpr void set(mask_type bitmask) { m_bitmask |= bitmask; }
 
   // Set the bits from m1.
-  void set(BitSetPOD<T> m1) { m_bitmask |= m1.m_bitmask; }
+  constexpr void set(BitSetPOD<T> m1) { m_bitmask |= m1.m_bitmask; }
 
   // Set the bits from m1.
-  void set(BitSet const& m1) { m_bitmask |= m1.m_bitmask; }
+  constexpr void set(BitSet const& m1) { m_bitmask |= m1.m_bitmask; }
 
   // Toggle the bit at i1.
-  void flip(Index const& i1) { m_bitmask ^= index2mask(i1); }
+  constexpr void flip(Index const& i1) { m_bitmask ^= index2mask(i1); }
 
   // Toggle the bits from bitmask.
-  void flip(mask_type bitmask) { m_bitmask ^= bitmask; }
+  constexpr void flip(mask_type bitmask) { m_bitmask ^= bitmask; }
 
   // Toggle the bits from m1.
-  void flip(BitSetPOD<T> m1) { m_bitmask ^= m1.m_bitmask; }
+  constexpr void flip(BitSetPOD<T> m1) { m_bitmask ^= m1.m_bitmask; }
 
   // Toggle the bits from m1.
-  void flip(BitSet const& m1) { m_bitmask ^= m1.m_bitmask; }
+  constexpr void flip(BitSet const& m1) { m_bitmask ^= m1.m_bitmask; }
 
   // Left shift by n positions.
   constexpr BitSet& operator<<=(unsigned int n) { m_bitmask <<= n; return *this; }
@@ -499,28 +499,28 @@ class BitSet : protected BitSetPOD<T>
   constexpr unsigned long long to_ullong() const { return static_cast<unsigned long long>(m_bitmask); }
 
   // Converts the contents of the bitset to a string. Uses zero to represent bits with value of false and one to represent bits with value of true.
-  std::string to_string(char zero = '0', char one = '1') const;
+  constexpr std::string to_string(char zero = '0', char one = '1') const;
 
   // Bit-wise OR operators with another BitSet.
-  BitSet& operator|=(BitSet const& m1) { m_bitmask |= m1.m_bitmask; return *this; }
-  BitSet& operator|=(BitSetPOD<T> m1) { m_bitmask |= m1.m_bitmask; return *this; }
-  BitSet& operator|=(mask_type bitmask) { m_bitmask |= bitmask; return *this; }
+  constexpr BitSet& operator|=(BitSet const& m1) { m_bitmask |= m1.m_bitmask; return *this; }
+  constexpr BitSet& operator|=(BitSetPOD<T> m1) { m_bitmask |= m1.m_bitmask; return *this; }
+  constexpr BitSet& operator|=(mask_type bitmask) { m_bitmask |= bitmask; return *this; }
   friend constexpr BitSet operator|(BitSet const& m1, BitSet const& m2) { return BitSet(m1.m_bitmask | m2.m_bitmask); }
   friend constexpr BitSet operator|(BitSet const& m1, BitSetPOD<T> m2) { return BitSet(m1.m_bitmask | m2.m_bitmask); }
   friend constexpr BitSet operator|(BitSetPOD<T> m1, BitSet const& m2) { return BitSet(m1.m_bitmask | m2.m_bitmask); }
 
   // Bit-wise AND operators with another BitSet.
-  BitSet& operator&=(BitSet const& m1) { m_bitmask &= m1.m_bitmask; return *this; }
-  BitSet& operator&=(BitSetPOD<T> m1) { m_bitmask &= m1.m_bitmask; return *this; }
-  BitSet& operator&=(mask_type bitmask) { m_bitmask &= bitmask; return *this; }
+  constexpr BitSet& operator&=(BitSet const& m1) { m_bitmask &= m1.m_bitmask; return *this; }
+  constexpr BitSet& operator&=(BitSetPOD<T> m1) { m_bitmask &= m1.m_bitmask; return *this; }
+  constexpr BitSet& operator&=(mask_type bitmask) { m_bitmask &= bitmask; return *this; }
   friend constexpr BitSet operator&(BitSet m1, BitSet m2) { return BitSet(m1.m_bitmask & m2.m_bitmask); }
   friend constexpr BitSet operator&(BitSet m1, BitSetPOD<T> m2) { return BitSet(m1.m_bitmask & m2.m_bitmask); }
   friend constexpr BitSet operator&(BitSetPOD<T> m1, BitSet m2) { return BitSet(m1.m_bitmask & m2.m_bitmask); }
 
   // Bit-wise XOR operators with another BitSet.
-  BitSet& operator^=(BitSet const& m1) { m_bitmask ^= m1.m_bitmask; return *this; }
-  BitSet& operator^=(BitSetPOD<T> m1) { m_bitmask ^= m1.m_bitmask; return *this; }
-  BitSet& operator^=(mask_type bitmask) { m_bitmask ^= bitmask; return *this; }
+  constexpr BitSet& operator^=(BitSet const& m1) { m_bitmask ^= m1.m_bitmask; return *this; }
+  constexpr BitSet& operator^=(BitSetPOD<T> m1) { m_bitmask ^= m1.m_bitmask; return *this; }
+  constexpr BitSet& operator^=(mask_type bitmask) { m_bitmask ^= bitmask; return *this; }
   friend constexpr BitSet operator^(BitSet m1, BitSet m2) { return BitSet(m1.m_bitmask ^ m2.m_bitmask); }
   friend constexpr BitSet operator^(BitSet m1, BitSetPOD<T> m2) { return BitSet(m1.m_bitmask ^ m2.m_bitmask); }
   friend constexpr BitSet operator^(BitSetPOD<T> m1, BitSet m2) { return BitSet(m1.m_bitmask ^ m2.m_bitmask); }
@@ -539,13 +539,13 @@ class BitSet : protected BitSetPOD<T>
   // Support adding and subtracting 1 for special algorithms.
 
   // Pre decrement.
-  BitSet& operator--() { --m_bitmask; return *this; }
+  constexpr BitSet& operator--() { --m_bitmask; return *this; }
   // Post decrement.
-  BitSet operator--(int) { BitSet prev_value(m_bitmask); --m_bitmask; return prev_value; }
+  constexpr BitSet operator--(int) { BitSet prev_value(m_bitmask); --m_bitmask; return prev_value; }
   // Pre increment.
-  BitSet& operator++() { ++m_bitmask; return *this; }
+  constexpr BitSet& operator++() { ++m_bitmask; return *this; }
   // Post increment.
-  BitSet operator++(int) { BitSet prev_value(m_bitmask); ++m_bitmask; return prev_value; }
+  constexpr BitSet operator++(int) { BitSet prev_value(m_bitmask); ++m_bitmask; return prev_value; }
 
   // Add and subtract.
   constexpr BitSet& operator+=(mask_type n) { m_bitmask += n; return *this; }
@@ -562,8 +562,8 @@ class BitSet : protected BitSetPOD<T>
 
   // Iterator support.
 
-  bitset::const_iterator<T> begin() const { return {m_bitmask}; }
-  bitset::const_iterator<T> end() const { return {}; }
+  constexpr bitset::const_iterator<T> begin() const { return {m_bitmask}; }
+  constexpr bitset::const_iterator<T> end() const { return {}; }
 };
 
 namespace bitset {
@@ -571,19 +571,19 @@ namespace bitset {
 // Inline functions.
 
 template<typename T>
-void Index::next_bit_in(BitSet<T> const& m1)
+constexpr void Index::next_bit_in(BitSet<T> const& m1)
 {
   next_bit_in(m1());
 }
 
 template<typename T>
-void Index::prev_bit_in(BitSet<T> const& m1)
+constexpr void Index::prev_bit_in(BitSet<T> const& m1)
 {
   prev_bit_in(m1());
 }
 
 template<typename T>
-BitSet<T> const_iterator<T>::operator*() const
+constexpr BitSet<T> const_iterator<T>::operator*() const
 {
   // Return just the least significant bit.
   return BitSet<T>{static_cast<T>(m_mask & -m_mask)};
@@ -592,7 +592,7 @@ BitSet<T> const_iterator<T>::operator*() const
 } // namespace bitset
 
 template<typename T>
-std::string BitSet<T>::to_string(char zero, char one) const
+constexpr std::string BitSet<T>::to_string(char zero, char one) const
 {
   std::string result(size(), zero);
   std::string::iterator p = result.begin();
