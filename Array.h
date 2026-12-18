@@ -94,11 +94,11 @@ class Array : public std::array<T, N>
     ASSERT(ilist.size() == N);
   }
 
-  reference operator[](index_type __n) _GLIBCXX_NOEXCEPT { return _Base::operator[](static_cast<size_t>(__n)); }
-  const_reference operator[](index_type __n) const _GLIBCXX_NOEXCEPT { return _Base::operator[](static_cast<size_t>(__n)); }
+  constexpr reference operator[](index_type __n) _GLIBCXX_NOEXCEPT { return _Base::operator[](static_cast<size_t>(__n)); }
+  constexpr const_reference operator[](index_type __n) const _GLIBCXX_NOEXCEPT { return _Base::operator[](static_cast<size_t>(__n)); }
 
-  reference at(index_type __n) { return _Base::at(static_cast<size_t>(__n)); }
-  const_reference at(index_type __n) const { return _Base::at(static_cast<size_t>(__n)); }
+  constexpr reference at(index_type __n) { return _Base::at(static_cast<size_t>(__n)); }
+  constexpr const_reference at(index_type __n) const { return _Base::at(static_cast<size_t>(__n)); }
 
   index_type ibegin() const { return index_type(size_t{0}); }
   index_type iend() const { return index_type{N}; }
